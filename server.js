@@ -160,6 +160,9 @@ function sanitizeProgress(b) {
  *  • скаляры (гемы, заморозки, экипировка, серия) — побеждает клиент, если он синхронизирован с последней
  *    ревизией сервера (baseRev === rev) или сервер пуст; при конфликте — тот, у кого свежее время изменения.
  */
+const REMOVED_ACH = ['chess_haaland', 'chess_bot1500'];   // achievements deleted from the game
+const dropRemoved = (o) => { REMOVED_ACH.forEach((k) => delete o[k]); return o; };
+
 function mergeProgress(cur, inc, baseRev, ts) {
   const clientWins = cur.rev === 0 || baseRev === cur.rev || ts >= cur.clientTs;
   const sc = clientWins ? inc : cur;
@@ -177,8 +180,8 @@ function mergeProgress(cur, inc, baseRev, ts) {
     gems: sc.gems, freezes: sc.freezes, equipped, streak: { ...sc.streak },
     inventory,
     achievements: {
-      unlocked: { ...(ia.unlocked || {}), ...(ca.unlocked || {}) },
-      progress: mergeMax(ca.progress || {}, ia.progress || {}),
+      unlocked: dropRemoved({ ...(ia.unlocked || {}), ...(ca.unlocked || {}) }),
+      progress: dropRemoved(mergeMax(ca.progress || {}, ia.progress || {})),
       stats: mergeMax(ca.stats || {}, ia.stats || {}),
     },
     chessSkins: clientWins ? { ...(cur.chessSkins || {}), ...inc.chessSkins } : { ...inc.chessSkins, ...(cur.chessSkins || {}) },
